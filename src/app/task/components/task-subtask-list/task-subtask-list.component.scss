@@ -2,6 +2,10 @@
   display: block;
 }
 
+:host(:empty) {
+  display: none;
+}
+
 .subtasks-header {
   display: flex;
   flex-wrap: wrap;

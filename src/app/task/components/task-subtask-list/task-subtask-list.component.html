@@ -1,21 +1,21 @@
-<section>
-  <header class="subtasks-header">
-    <h2 class="subtasks-title" tuiTitle>Подзадачи</h2>
+@let subtaskCount = subtasks().length;
 
-    @if (subtasks().length) {
+@if (subtaskCount) {
+  <section>
+    <header class="subtasks-header">
+      <h2 class="subtasks-title" tuiTitle>Подзадачи</h2>
+
       <span class="subtasks-counter">
-        {{ doneCount() }} из {{ subtasks().length }}
+        {{ doneCount() }} из {{ subtaskCount }}
       </span>
       <progress
         tuiProgressBar
         size="s"
         class="subtasks-progress"
         [value]="doneCount()"
-        [max]="subtasks().length"></progress>
-    }
-  </header>
+        [max]="subtaskCount"></progress>
+    </header>
 
-  @if (subtasks().length) {
     <ul class="subtasks-list">
       @for (subtask of subtasks(); track subtask.id) {
         <li class="subtasks-item">
@@ -33,5 +33,5 @@
         </li>
       }
     </ul>
-  }
-</section>
+  </section>
+}

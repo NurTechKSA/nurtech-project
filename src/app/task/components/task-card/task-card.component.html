@@ -44,10 +44,7 @@
             </p>
           </section>
 
-          @if (
-            task.type !== taskType.SUBTASK &&
-            (task.subtasks.length || canCreateSubtask())
-          ) {
+          @if (task.type !== taskType.SUBTASK) {
             <app-task-subtask-list [subtasks]="task.subtasks" />
           }
 
