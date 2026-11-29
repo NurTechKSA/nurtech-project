@@ -21,7 +21,7 @@ import {
 } from '@taiga-ui/core';
 import { TuiForm } from '@taiga-ui/layout';
 import { injectContext } from '@taiga-ui/polymorpheus';
-import { filter, Observable, of, tap } from 'rxjs';
+import { filter, finalize, Observable, of, tap } from 'rxjs';
 
 import { MarkdownEditorComponent } from '@shared/components/markdown-editor/markdown-editor.component';
 import { ConfirmationService } from '@shared/services/confirmation.service';
@@ -75,6 +75,7 @@ export class CreateTaskDialogComponent {
   private readonly titleInput =
     viewChild.required<ElementRef<HTMLInputElement>>('titleInput');
   private readonly markdownEditor = viewChild.required(MarkdownEditorComponent);
+  private isConfirming = false;
 
   readonly typeOptions = [TaskType.TASK, TaskType.BUG];
   readonly isLoading = this.createTaskDialogStore.isLoading;
@@ -151,13 +152,21 @@ export class CreateTaskDialogComponent {
   }
 
   private canClose(): Observable<boolean> {
-    if (this.isLoading()) {
+    if (this.isLoading() || this.isConfirming) {
       return of(false);
     }
 
-    return this.hasChanges()
-      ? this.confirmationService.confirmUnsavedChanges()
-      : of(true);
+    if (!this.hasChanges()) {
+      return of(true);
+    }
+
+    this.isConfirming = true;
+
+    return this.confirmationService.confirmUnsavedChanges().pipe(
+      finalize(() => {
+        this.isConfirming = false;
+      })
+    );
   }
 
   private hasChanges(): boolean {

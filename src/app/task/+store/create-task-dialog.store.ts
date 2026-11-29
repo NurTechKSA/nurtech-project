@@ -5,7 +5,6 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, exhaustMap, filter, pipe, tap } from 'rxjs';
 
 import { ProjectStore } from '@core/project/+store/project.store';
-import { catchEffectError } from '@shared/store/catch-effect-error.operator';
 import {
   setError,
   setLoaded,
@@ -67,10 +66,6 @@ export const CreateTaskDialogStore = signalStore(
                 })
               )
           );
-        }),
-        catchEffectError({
-          store,
-          methodName: '[CreateTaskDialogStore] createTask',
         })
       )
     ),
