@@ -17,8 +17,14 @@ import { withLoadingStatus } from '@shared/store/with-loading-status.util';
 import { BoardStore } from './board.store';
 import { BoardColumnViewModel } from '../interfaces/board-column-view-model.interface';
 import { BoardColumn } from '../interfaces/board-column.interface';
+import { BoardFilters } from '../interfaces/board-filters.interface';
 import { Board } from '../interfaces/board.interface';
 import { ApiBoardService } from '../services/api-board.service';
+
+interface BoardCardsRequest {
+  boardId: Board['id'];
+  filters: BoardFilters;
+}
 
 interface State {
   boardId: Board['id'] | null;
@@ -67,9 +73,9 @@ export const BoardCardsStore = signalStore(
   })),
 
   withMethods(({ apiBoardService, ...store }) => ({
-    loadBoardCards: rxMethod<Board['id']>(
+    loadBoardCards: rxMethod<BoardCardsRequest>(
       pipe(
-        tap((boardId) => {
+        tap(({ boardId }) => {
           updateState(
             store,
             '[BoardCardsStore] loadBoardCards',
@@ -77,7 +83,9 @@ export const BoardCardsStore = signalStore(
             setLoading()
           );
         }),
-        switchMap((boardId) => apiBoardService.getBoardCards(boardId)),
+        switchMap(({ boardId, filters }) =>
+          apiBoardService.getBoardCards(boardId, filters)
+        ),
         tap((columns) => {
           updateState(
             store,
