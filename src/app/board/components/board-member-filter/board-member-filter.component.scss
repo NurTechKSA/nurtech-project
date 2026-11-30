@@ -1,0 +1,55 @@
+:host {
+  display: inline-flex;
+  min-inline-size: 0;
+}
+
+.board-member-filter {
+  &__trigger {
+    max-inline-size: 16rem;
+    border-radius: 1.125rem;
+  }
+
+  &__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__dropdown {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 15rem;
+    max-inline-size: 20rem;
+  }
+
+  &__search {
+    padding: 0.5rem 0.5rem 0.25rem;
+  }
+
+  &__list {
+    max-block-size: 18rem;
+    overflow-y: auto;
+  }
+
+  &__options {
+    display: contents;
+  }
+
+  &__option {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  &__option-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: start;
+    white-space: nowrap;
+
+    &--muted {
+      color: var(--tui-text-secondary);
+    }
+  }
+}
