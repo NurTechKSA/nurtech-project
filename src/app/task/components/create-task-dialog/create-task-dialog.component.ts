@@ -1,12 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   effect,
   inject,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { TuiAutoFocus } from '@taiga-ui/cdk';
 import {
   TuiButton,
@@ -18,10 +18,9 @@ import {
 } from '@taiga-ui/core';
 import { TuiForm } from '@taiga-ui/layout';
 import { injectContext } from '@taiga-ui/polymorpheus';
-import { exhaustMap, filter, Observable, of, pipe, tap } from 'rxjs';
+import { filter, tap } from 'rxjs';
 
 import { MarkdownEditorComponent } from '@shared/components/markdown-editor/markdown-editor.component';
-import { ConfirmationService } from '@shared/services/confirmation.service';
 import { applyFormServerError } from '@shared/utils/apply-form-server-error.util';
 import { getNotBlankValidator } from '@shared/validators/not-blank.util';
 
@@ -63,7 +62,7 @@ const BUG_DESCRIPTION_TEMPLATE = [
 })
 export class CreateTaskDialogComponent {
   private readonly createTaskDialogStore = inject(CreateTaskDialogStore);
-  private readonly confirmationService = inject(ConfirmationService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly context =
     injectContext<TuiDialogContext<TaskDetail, CreateTaskDialogData>>();
 
@@ -83,18 +82,15 @@ export class CreateTaskDialogComponent {
     initialValue: this.form.controls.type.value,
   });
 
-  readonly onCancelButtonClick = rxMethod<void>(
-    pipe(
-      exhaustMap(() => this.canClose()),
-      filter(Boolean),
-      tap(() => {
-        this.context.$implicit.complete();
-      })
-    )
-  );
-
   constructor() {
-    this.context.data.registerCanClose(() => this.canClose());
+    this.form.valueChanges
+      .pipe(
+        tap(() => {
+          this.context.data.canClose$$.next(!this.hasChanges());
+        }),
+        takeUntilDestroyed()
+      )
+      .subscribe();
 
     effect(() => {
       if (this.createTaskDialogStore.isError()) {
@@ -111,6 +107,18 @@ export class CreateTaskDialogComponent {
     if (type === TaskType.BUG && !description.value.trim()) {
       description.setValue(BUG_DESCRIPTION_TEMPLATE);
     }
+  }
+
+  onCancelButtonClick(): void {
+    this.context.data.closable$
+      .pipe(
+        filter(Boolean),
+        tap(() => {
+          this.context.$implicit.complete();
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe();
   }
 
   onFormSubmit(): void {
@@ -132,16 +140,6 @@ export class CreateTaskDialogComponent {
         this.context.completeWith(task);
       },
     });
-  }
-
-  private canClose(): Observable<boolean> {
-    if (this.isLoading()) {
-      return of(false);
-    }
-
-    return this.hasChanges()
-      ? this.confirmationService.confirmUnsavedChanges()
-      : of(true);
   }
 
   private hasChanges(): boolean {

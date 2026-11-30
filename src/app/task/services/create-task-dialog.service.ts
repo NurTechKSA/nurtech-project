@@ -1,7 +1,9 @@
 import { inject, Injectable, Injector } from '@angular/core';
 import { TuiDialogService } from '@taiga-ui/core';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
-import { defer, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of, switchMap, take } from 'rxjs';
+
+import { ConfirmationService } from '@shared/services/confirmation.service';
 
 import { CreateTaskDialogComponent } from '../components/create-task-dialog/create-task-dialog.component';
 import { CreateTaskDialogData } from '../interfaces/create-task-dialog-data.interface';
@@ -10,28 +12,28 @@ import { TaskDetail } from '../interfaces/task-detail.interface';
 @Injectable()
 export class CreateTaskDialogService {
   private readonly dialogService = inject(TuiDialogService);
+  private readonly confirmationService = inject(ConfirmationService);
   private readonly injector = inject(Injector);
 
   open(): Observable<TaskDetail> {
-    let canClose: () => Observable<boolean> = () => of(true);
-    const closable$ = defer(() => canClose());
-    const data: CreateTaskDialogData = {
-      registerCanClose: (guard) => {
-        canClose = guard;
-      },
-    };
+    const canClose$$ = new BehaviorSubject(true);
+    const closable$ = canClose$$.pipe(
+      take(1),
+      switchMap((canClose) =>
+        canClose ? of(true) : this.confirmationService.confirmUnsavedChanges()
+      )
+    );
 
     return this.dialogService.open<TaskDetail>(
       new PolymorpheusComponent(CreateTaskDialogComponent, this.injector),
       {
         label: 'Новая задача',
         size: 'l',
-        data,
-        // Имена опций задаёт Taiga, суффикс $ к ним не применить
-        /* eslint-disable @smarttools/rxjs/finnish */
+        data: { canClose$$, closable$ } satisfies CreateTaskDialogData,
+        // eslint-disable-next-line @smarttools/rxjs/finnish
         closable: closable$,
+        // eslint-disable-next-line @smarttools/rxjs/finnish
         dismissible: closable$,
-        /* eslint-enable @smarttools/rxjs/finnish */
       }
     );
   }

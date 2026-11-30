@@ -1,5 +1,6 @@
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 export interface CreateTaskDialogData {
-  registerCanClose: (canClose: () => Observable<boolean>) => void;
+  canClose$$: BehaviorSubject<boolean>;
+  closable$: Observable<boolean>;
 }
