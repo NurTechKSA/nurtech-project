@@ -1,6 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-export function getTrimmedRequiredValidator(message: string): ValidatorFn {
+export function getNotBlankValidator(message = 'Заполните поле'): ValidatorFn {
   return (control: AbstractControl<unknown>): ValidationErrors | null => {
     const value = typeof control.value === 'string' ? control.value.trim() : '';
 

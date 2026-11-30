@@ -1,11 +1,8 @@
 import {
-  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   forwardRef,
-  inject,
-  Injector,
   input,
   signal,
   viewChild,
@@ -71,7 +68,6 @@ export class MarkdownEditorComponent
   implements ControlValueAccessor
 {
   private readonly editor = viewChild(TuiEditor);
-  private readonly injector = inject(Injector);
   private isEditorLoaded = false;
   private isSyncingFromForm = false;
   private onChange?: (value: string) => void;
@@ -145,16 +141,6 @@ export class MarkdownEditorComponent
     } else {
       this.editorControl.enable({ emitEvent: false });
     }
-  }
-
-  focus(): void {
-    this.activeTab.set(0);
-    afterNextRender(
-      () => {
-        this.editor()?.editorService.focus();
-      },
-      { injector: this.injector }
-    );
   }
 
   protected onEditorLoaded(isLoaded: boolean): void {
