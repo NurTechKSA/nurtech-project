@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TuiBadge, TuiStatus } from '@taiga-ui/kit';
 
-import { STATUS_COLORS } from '@status/config/status-colors.config';
-
+import { STATUS_COLORS } from '../../../dictionary/config/status-colors.config';
 import { StatusRef } from '../../interfaces/status-ref.interface';
 
 @Component({

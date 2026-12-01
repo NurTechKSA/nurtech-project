@@ -12,7 +12,7 @@ import { BoardStore } from '../board/+store/board.store';
 import { boardRoutes } from '../board/board.routes';
 import { lastBoardGuard } from '../board/guards/last-board.guard';
 import { MemberStore } from '../dictionary/+store/member.store';
-import { ProjectStatusesStore } from '../status/+store/project-statuses.store';
+import { StatusStore } from '../dictionary/+store/status.store';
 import { taskRoutes } from '../task/task.routes';
 
 const loadProjectData: ResolveFn<void> = (route) => {
@@ -20,7 +20,6 @@ const loadProjectData: ResolveFn<void> = (route) => {
   const project = inject(ProjectStore).entityMap()[projectKey];
 
   inject(BoardStore).loadBoards(project.id);
-  inject(ProjectStatusesStore).loadStatuses(project.id);
   inject(MemberStore).loadMembers(project.id);
 };
 
@@ -47,7 +46,7 @@ export const projectRoutes: Routes = [
       {
         path: `${AppPath.PROJECT}/:${RouteParam.PROJECT_KEY}`,
         canActivate: [projectGuard],
-        providers: [BoardStore, ProjectStatusesStore, MemberStore],
+        providers: [BoardStore, MemberStore, StatusStore],
         resolve: { projectData: loadProjectData },
         loadComponent: () =>
           import('@core/project/components/project-shell/project-shell.component').then(

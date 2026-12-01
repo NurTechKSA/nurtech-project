@@ -3,17 +3,18 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
 import { Project } from '@core/project/interfaces/project.interface';
-import { Status } from '@status/interfaces/status.interface';
 
 import { StatusListResponse } from '../interfaces/api/status-list-response.interface';
+import { Status } from '../interfaces/status.interface';
 
 @Injectable({ providedIn: 'root' })
 export class ApiStatusService {
   private readonly http = inject(HttpClient);
+  private readonly endpoint = 'projects';
 
-  getStatuses(projectId: Project['id']): Observable<Status[]> {
+  getStatuses(id: Project['id']): Observable<Status[]> {
     return this.http
-      .get<StatusListResponse>(`projects/${projectId}/statuses`)
+      .get<StatusListResponse>(`${this.endpoint}/${id}/statuses`)
       .pipe(map(({ items }) => items));
   }
 }
