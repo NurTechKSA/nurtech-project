@@ -1,4 +1,4 @@
-import { StatusColor } from '../enums/status-color.enum';
+import { StatusColor } from '../../dictionary/enums/status-color.enum';
 
 export const STATUS_COLORS: Record<StatusColor, string> = {
   [StatusColor.GREEN]: 'var(--tui-status-positive)',
