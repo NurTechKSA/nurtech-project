@@ -45,7 +45,7 @@
           </section>
 
           @if (task.type !== taskType.SUBTASK) {
-            <app-task-subtask-list [subtasks]="task.subtasks" />
+            <app-subtask-list [subtasks]="task.subtasks" />
           }
 
           <section class="task-card__links">

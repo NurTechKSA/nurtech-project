@@ -15,7 +15,7 @@ import { TaskKeyComponent } from '../task-key/task-key.component';
 import { TaskStatusBadgeComponent } from '../task-status-badge/task-status-badge.component';
 
 @Component({
-  selector: 'app-task-subtask-list',
+  selector: 'app-subtask-list',
   imports: [
     TaskKeyComponent,
     TaskStatusBadgeComponent,
@@ -23,12 +23,13 @@ import { TaskStatusBadgeComponent } from '../task-status-badge/task-status-badge
     TuiProgressBar,
     TuiTitle,
   ],
-  templateUrl: './task-subtask-list.component.html',
-  styleUrl: './task-subtask-list.component.scss',
+  templateUrl: './subtask-list.component.html',
+  styleUrl: './subtask-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TaskSubtaskListComponent {
+export class SubtaskListComponent {
   readonly subtasks = input.required<SubtaskItem[]>();
+
   readonly doneCount = computed(
     () =>
       this.subtasks().filter(

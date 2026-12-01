@@ -15,7 +15,7 @@ import { LinkType } from '../../enums/link-type.enum';
 import { TaskType } from '../../enums/task-type.enum';
 import { TaskDetail } from '../../interfaces/task-detail.interface';
 import { TaskKeyComponent } from '../task-key/task-key.component';
-import { TaskSubtaskListComponent } from '../task-subtask-list/task-subtask-list.component';
+import { SubtaskListComponent } from '../task-subtask-list/subtask-list.component';
 import { TaskTagsComponent } from '../task-tags/task-tags.component';
 import { TaskTypeIconComponent } from '../task-type-icon/task-type-icon.component';
 import { TaskCardActivityComponent } from './components/task-card-activity/task-card-activity.component';
@@ -38,7 +38,7 @@ const LINK_LABELS: Record<LinkType, string> = {
     TuiCardLarge,
     TuiLoader,
     TuiTitle,
-    TaskSubtaskListComponent,
+    SubtaskListComponent,
   ],
   templateUrl: './task-card.component.html',
   styleUrl: './task-card.component.scss',
