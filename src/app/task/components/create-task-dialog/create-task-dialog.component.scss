@@ -1,0 +1,16 @@
+.create-task-dialog {
+  &__description {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__description-label {
+    font: var(--tui-typography-body-m);
+    font-weight: 600;
+  }
+
+  &__button {
+    min-inline-size: 8.5rem;
+  }
+}
