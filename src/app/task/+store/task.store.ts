@@ -2,7 +2,13 @@ import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { updateState, withDevtools } from '@angular-architects/ngrx-toolkit';
-import { signalStore, withMethods, withProps, withState } from '@ngrx/signals';
+import {
+  signalStore,
+  withFeature,
+  withMethods,
+  withProps,
+  withState,
+} from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, filter, pipe, switchMap, tap, throwError } from 'rxjs';
 
@@ -12,6 +18,8 @@ import { catchEffectError } from '@shared/store/catch-effect-error.operator';
 import { setLoaded, setLoading } from '@shared/store/status-update.util';
 import { withLoadingStatus } from '@shared/store/with-loading-status.util';
 
+import { withTaskFieldAutosave } from './with-task-field-autosave.util';
+import { withTaskStatusAutosave } from './with-task-status-autosave.util';
 import { TaskDetail } from '../interfaces/task-detail.interface';
 import { ApiTaskService } from '../services/api-task.service';
 
@@ -73,5 +81,7 @@ export const TaskStore = signalStore(
         catchEffectError({ store, methodName: '[TaskStore] loadTask' })
       )
     ),
-  }))
+  })),
+  withFeature(() => withTaskFieldAutosave()),
+  withFeature(() => withTaskStatusAutosave())
 );
