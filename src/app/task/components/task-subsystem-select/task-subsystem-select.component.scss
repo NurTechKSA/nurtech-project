@@ -1,0 +1,18 @@
+.task-subsystem-select {
+  &__readonly {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tui-height-s);
+    font: var(--tui-typography-body-s);
+    vertical-align: middle;
+  }
+
+  &__empty {
+    color: var(--tui-text-secondary);
+  }
+
+  &__check {
+    margin-inline-start: auto;
+    color: var(--tui-text-action);
+  }
+}
