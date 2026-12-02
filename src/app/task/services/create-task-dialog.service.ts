@@ -1,4 +1,4 @@
-import { inject, Injectable, Injector } from '@angular/core';
+import { EnvironmentInjector, inject, Injectable } from '@angular/core';
 import { TuiDialogService } from '@taiga-ui/core';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { BehaviorSubject, Observable, of, switchMap, take } from 'rxjs';
@@ -13,7 +13,8 @@ import { TaskDetail } from '../interfaces/task-detail.interface';
 export class CreateTaskDialogService {
   private readonly dialogService = inject(TuiDialogService);
   private readonly confirmationService = inject(ConfirmationService);
-  private readonly injector = inject(Injector);
+  // Нужен EnvironmentInjector роута :projectKey: NodeInjector через PolymorpheusOutlet не дотягивается до route.providers
+  private readonly environmentInjector = inject(EnvironmentInjector);
 
   open(
     options: Pick<CreateTaskDialogData, 'type' | 'statusId'> = {}
@@ -27,7 +28,10 @@ export class CreateTaskDialogService {
     );
 
     return this.dialogService.open<TaskDetail>(
-      new PolymorpheusComponent(CreateTaskDialogComponent, this.injector),
+      new PolymorpheusComponent(
+        CreateTaskDialogComponent,
+        this.environmentInjector
+      ),
       {
         label: 'Новая задача',
         size: 'l',
