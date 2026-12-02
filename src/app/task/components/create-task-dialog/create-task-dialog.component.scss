@@ -1,4 +1,18 @@
 .create-task-dialog {
+  &__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 18.5rem);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-inline-size: 0;
+  }
+
   &__description {
     display: flex;
     flex-direction: column;

@@ -1,0 +1,19 @@
+.create-task-meta-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--tui-background-base-alt);
+  border-radius: var(--tui-radius-l);
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  &__label {
+    font: var(--tui-typography-body-s);
+    color: var(--tui-text-secondary);
+  }
+}

@@ -15,7 +15,9 @@ export class CreateTaskDialogService {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly injector = inject(Injector);
 
-  open(): Observable<TaskDetail> {
+  open(
+    options: Pick<CreateTaskDialogData, 'type' | 'statusId'> = {}
+  ): Observable<TaskDetail> {
     const canClose$$ = new BehaviorSubject(true);
     const closable$ = canClose$$.pipe(
       take(1),
@@ -29,7 +31,11 @@ export class CreateTaskDialogService {
       {
         label: 'Новая задача',
         size: 'l',
-        data: { canClose$$, closable$ } satisfies CreateTaskDialogData,
+        data: {
+          ...options,
+          canClose$$,
+          closable$,
+        } satisfies CreateTaskDialogData,
         // eslint-disable-next-line @smarttools/rxjs/finnish
         closable: closable$,
         // eslint-disable-next-line @smarttools/rxjs/finnish

@@ -2,27 +2,42 @@
   <form tuiForm [formGroup]="form" (ngSubmit)="onFormSubmit()">
     <app-task-type-select
       [options]="typeOptions"
-      [value]="selectedType()"
+      [value]="form.controls.type.value"
       (valueChange)="onTaskTypeChange($event)" />
     <tui-error formControlName="type" />
 
-    <tui-textfield>
-      <label tuiLabel for="create-task-title">Название *</label>
-      <input
-        id="create-task-title"
-        formControlName="title"
-        tuiAutoFocus
-        tuiInput />
-    </tui-textfield>
-    <tui-error formControlName="title" />
+    <div class="create-task-dialog__columns">
+      <div class="create-task-dialog__main">
+        <tui-textfield>
+          <label tuiLabel for="create-task-title">Название *</label>
+          <input
+            id="create-task-title"
+            formControlName="title"
+            tuiAutoFocus
+            tuiInput />
+        </tui-textfield>
+        <tui-error formControlName="title" />
 
-    <div class="create-task-dialog__description">
-      <span class="create-task-dialog__description-label">Описание</span>
-      <app-markdown-editor
-        formControlName="description"
-        placeholder="Описание в формате markdown" />
+        <div class="create-task-dialog__description">
+          <span class="create-task-dialog__description-label">Описание</span>
+          <app-markdown-editor
+            formControlName="description"
+            placeholder="Описание в формате markdown" />
+        </div>
+        <tui-error formControlName="description" />
+      </div>
+
+      <app-create-task-meta-fields
+        [form]="form"
+        [priority]="form.controls.priority.value"
+        [statuses]="availableStatuses()"
+        [statusId]="selectedStatusId()"
+        (assigneeIdChange)="onAssigneeIdChange($event)"
+        (priorityChange)="onPriorityChange($event)"
+        (reviewerIdChange)="onReviewerIdChange($event)"
+        (statusIdChange)="onStatusIdChange($event)"
+        (subsystemIdChange)="onSubsystemIdChange($event)" />
     </div>
-    <tui-error formControlName="description" />
 
     <footer>
       <button
