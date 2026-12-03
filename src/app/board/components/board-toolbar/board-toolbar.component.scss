@@ -9,6 +9,11 @@
   gap: 0.75rem;
   padding: 1rem 1.5rem 0.5rem;
   background: var(--tui-background-base-alt);
+
+  &__create-button {
+    margin-inline-start: auto;
+    border-radius: 1.25rem;
+  }
 }
 
 .board-toolbar__main {
@@ -65,16 +70,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-}
-
-.board-toolbar__create-placeholder {
-  padding: 0.625rem 1.125rem;
-  margin-inline-start: auto;
-  font-weight: 700;
-  color: var(--tui-text-primary-on-accent-1);
-  white-space: nowrap;
-  background: var(--tui-background-accent-1);
-  border-radius: 1.25rem;
 }
 
 .board-toolbar__filters {

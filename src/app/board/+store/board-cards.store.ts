@@ -8,7 +8,7 @@ import {
   withState,
 } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { pipe, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, pipe, switchMap, tap, throwError } from 'rxjs';
 
 import { catchEffectError } from '@shared/store/catch-effect-error.operator';
 import { setLoaded, setLoading } from '@shared/store/status-update.util';
@@ -19,6 +19,11 @@ import { BoardColumnViewModel } from '../interfaces/board-column-view-model.inte
 import { BoardColumn } from '../interfaces/board-column.interface';
 import { Board } from '../interfaces/board.interface';
 import { ApiBoardService } from '../services/api-board.service';
+
+interface BoardCardsLoadRequest {
+  boardId: Board['id'];
+  isSilent: boolean;
+}
 
 interface State {
   boardId: Board['id'] | null;
@@ -66,31 +71,58 @@ export const BoardCardsStore = signalStore(
     }),
   })),
 
-  withMethods(({ apiBoardService, ...store }) => ({
-    loadBoardCards: rxMethod<Board['id']>(
+  withMethods(({ apiBoardService, ...store }) => {
+    const requestCards = rxMethod<BoardCardsLoadRequest>(
       pipe(
-        tap((boardId) => {
-          updateState(
-            store,
-            '[BoardCardsStore] loadBoardCards',
-            { boardId, columns: [] },
-            setLoading()
-          );
+        tap(({ boardId, isSilent }) => {
+          if (!isSilent) {
+            updateState(
+              store,
+              '[BoardCardsStore] loadBoardCards',
+              { boardId, columns: [] },
+              setLoading()
+            );
+          }
         }),
-        switchMap((boardId) => apiBoardService.getBoardCards(boardId)),
-        tap((columns) => {
-          updateState(
-            store,
-            '[BoardCardsStore] loadBoardCardsSuccess',
-            { columns },
-            setLoaded()
-          );
-        }),
+        switchMap(({ boardId, isSilent }) =>
+          apiBoardService.getBoardCards(boardId).pipe(
+            tap((columns) => {
+              updateState(
+                store,
+                isSilent
+                  ? '[BoardCardsStore] refreshBoardCardsSuccess'
+                  : '[BoardCardsStore] loadBoardCardsSuccess',
+                { columns },
+                setLoaded()
+              );
+            }),
+            catchError((error: unknown) =>
+              isSilent ? EMPTY : throwError(() => error)
+            )
+          )
+        ),
         catchEffectError({
           store,
           methodName: '[BoardCardsStore] loadBoardCards',
         })
       )
-    ),
-  }))
+    );
+
+    return {
+      loadBoardCards: rxMethod<Board['id']>(
+        pipe(
+          tap((boardId) => {
+            requestCards({ boardId, isSilent: false });
+          })
+        )
+      ),
+      refreshBoardCards: (): void => {
+        const boardId = store.boardId();
+
+        if (boardId) {
+          requestCards({ boardId, isSilent: store.isLoaded() });
+        }
+      },
+    };
+  })
 );
