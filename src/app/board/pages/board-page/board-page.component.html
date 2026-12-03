@@ -1,4 +1,6 @@
-<app-board-toolbar [boardName]="board()?.name" />
+<app-board-toolbar
+  [boardName]="board()?.name"
+  (createTaskClick)="onCreateTaskClick()" />
 
 <tui-loader
   class="board-loader"

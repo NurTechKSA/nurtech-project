@@ -10,7 +10,15 @@
       <span>Поиск по названию или ключу</span>
     </div>
 
-    <span class="board-toolbar__create-placeholder">+ Задача</span>
+    <button
+      class="board-toolbar__create-button"
+      size="m"
+      tuiButton
+      type="button"
+      *appRestrictByPermission="permission.TASK_CREATE"
+      (click)="onCreateTaskButtonClick()">
+      + Задача
+    </button>
   </div>
 
   <div class="board-toolbar__filters" aria-label="Место для фильтров доски">
