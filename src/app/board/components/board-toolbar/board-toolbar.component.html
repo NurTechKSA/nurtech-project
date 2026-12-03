@@ -20,6 +20,15 @@
     <span class="board-toolbar__filter-placeholder">Тип</span>
     <span class="board-toolbar__filter-placeholder">Направление</span>
     <span class="board-toolbar__filter-placeholder">Теги</span>
-    <span class="board-toolbar__reset-placeholder" aria-hidden="true"></span>
+    @if (hasActiveFilters()) {
+      <button
+        tuiButton
+        appearance="flat"
+        size="s"
+        type="button"
+        (click)="onResetButtonClick()">
+        Сбросить
+      </button>
+    }
   </div>
 </section>
