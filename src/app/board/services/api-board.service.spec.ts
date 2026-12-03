@@ -21,8 +21,12 @@ describe('ApiBoardService', () => {
     const result = firstValueFrom(
       service.getBoardCards('board-1', {
         q: 'bug',
-        assignee: ['me', 'none'],
-        type: ['bug'],
+        assignee: 'me,none',
+        reviewer: null,
+        priority: null,
+        type: 'bug',
+        subsystem: null,
+        tag: null,
       })
     );
 

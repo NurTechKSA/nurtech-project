@@ -23,7 +23,7 @@ export class ApiBoardService {
 
   getBoardCards(
     boardId: Board['id'],
-    filters: BoardFilters = {}
+    filters: BoardFilters
   ): Observable<BoardColumn[]> {
     return this.http
       .get<BoardCardsResponse>(`boards/${boardId}/cards`, {

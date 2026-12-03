@@ -20,9 +20,9 @@ export class BoardToolbarComponent {
   private readonly boardFilters = inject(BoardFiltersService);
 
   readonly boardName = input<Board['name'] | null>();
-  protected readonly hasActiveFilters = this.boardFilters.hasActiveFilters;
+  readonly hasActiveFilters = this.boardFilters.hasActiveFilters;
 
-  protected resetFilters(): void {
-    void this.boardFilters.resetFilters();
+  onResetButtonClick(): void {
+    this.boardFilters.resetFilters();
   }
 }

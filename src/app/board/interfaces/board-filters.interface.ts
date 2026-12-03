@@ -1,21 +1,10 @@
-export const BOARD_MULTI_FILTER_KEYS = [
-  'assignee',
-  'reviewer',
-  'priority',
-  'type',
-  'subsystem',
-  'tag',
-] as const;
-
-export type BoardMultiFilterKey = (typeof BOARD_MULTI_FILTER_KEYS)[number];
-export type BoardFilterKey = 'q' | BoardMultiFilterKey;
-
+/** Filter values use the comma-separated format expected by the board API. */
 export interface BoardFilters {
-  q?: string;
-  assignee?: string[];
-  reviewer?: string[];
-  priority?: string[];
-  type?: string[];
-  subsystem?: string[];
-  tag?: string[];
+  q: string | null;
+  assignee: string | null;
+  reviewer: string | null;
+  priority: string | null;
+  type: string | null;
+  subsystem: string | null;
+  tag: string | null;
 }

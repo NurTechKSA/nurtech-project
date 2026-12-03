@@ -2,88 +2,53 @@ import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import {
-  BOARD_MULTI_FILTER_KEYS,
-  BoardFilterKey,
-  BoardFilters,
-} from '../interfaces/board-filters.interface';
+import { BoardFilters } from '../interfaces/board-filters.interface';
 
 const sameFilters = (left: BoardFilters, right: BoardFilters): boolean =>
-  left.q === right.q &&
-  BOARD_MULTI_FILTER_KEYS.every(
-    (key) => left[key]?.join(',') === right[key]?.join(',')
+  (Object.keys(left) as (keyof BoardFilters)[]).every(
+    (key) => left[key] === right[key]
   );
 
 @Injectable()
 export class BoardFiltersService {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly queryParams = toSignal(this.route.queryParamMap, {
-    initialValue: this.route.snapshot.queryParamMap,
+  private readonly queryParamMap = toSignal(this.route.queryParamMap, {
+    requireSync: true,
   });
 
   readonly filters = computed<BoardFilters>(
     () => {
-      const params = this.queryParams();
-      const filters: BoardFilters = {};
-      const query = params.get('q')?.trim();
+      const params = this.queryParamMap();
 
-      if (query) {
-        filters.q = query;
-      }
-
-      for (const key of BOARD_MULTI_FILTER_KEYS) {
-        const values = params
-          .get(key)
-          ?.split(',')
-          .map((value) => value.trim())
-          .filter(Boolean);
-
-        if (values?.length) {
-          filters[key] = values;
-        }
-      }
-
-      return filters;
+      return {
+        q: params.get('q'),
+        assignee: params.get('assignee'),
+        reviewer: params.get('reviewer'),
+        priority: params.get('priority'),
+        type: params.get('type'),
+        subsystem: params.get('subsystem'),
+        tag: params.get('tag'),
+      };
     },
     { equal: sameFilters }
   );
 
-  readonly hasActiveFilters = computed(
-    () => Object.keys(this.filters()).length > 0
+  readonly hasActiveFilters = computed(() =>
+    Object.values(this.filters()).some(Boolean)
   );
 
-  setFilter(
-    key: BoardFilterKey,
-    value: string | readonly string[] | null
-  ): Promise<boolean> {
-    const serialized =
-      typeof value === 'string'
-        ? value.trim()
-        : (value
-            ?.map((item) => item.trim())
-            .filter(Boolean)
-            .join(',') ?? null);
-
-    return this.router.navigate([], {
+  updateFilters(filters: Partial<BoardFilters>): void {
+    void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { [key]: serialized === '' ? null : serialized },
+      queryParams: filters,
       queryParamsHandling: 'merge',
     });
   }
 
-  resetFilters(): Promise<boolean> {
-    const filterParams = Object.fromEntries(
-      (['q', ...BOARD_MULTI_FILTER_KEYS] as BoardFilterKey[]).map((key) => [
-        key,
-        null,
-      ])
+  resetFilters(): void {
+    this.updateFilters(
+      Object.fromEntries(Object.keys(this.filters()).map((key) => [key, null]))
     );
-
-    return this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: filterParams,
-      queryParamsHandling: 'merge',
-    });
   }
 }

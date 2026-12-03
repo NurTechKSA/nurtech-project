@@ -79,7 +79,10 @@ export const BoardCardsStore = signalStore(
           updateState(
             store,
             '[BoardCardsStore] loadBoardCards',
-            { boardId, columns: [] },
+            {
+              boardId,
+              ...(store.boardId() === boardId ? {} : { columns: [] }),
+            },
             setLoading()
           );
         }),

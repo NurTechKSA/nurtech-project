@@ -37,7 +37,15 @@ describe('BoardFiltersService', () => {
     const service = TestBed.inject(BoardFiltersService);
     const initialFilters = service.filters();
 
-    expect(initialFilters).toEqual({ assignee: ['me', 'none'], q: 'bug' });
+    expect(initialFilters).toEqual({
+      q: '  bug  ',
+      assignee: 'me,none',
+      reviewer: null,
+      priority: null,
+      type: null,
+      subsystem: null,
+      tag: null,
+    });
     expect(service.hasActiveFilters()).toBe(true);
 
     params$$.next(
@@ -47,10 +55,10 @@ describe('BoardFiltersService', () => {
     expect(service.filters()).toBe(initialFilters);
   });
 
-  it('removes only board filters when resetting', async () => {
+  it('removes only board filters when resetting', () => {
     const service = TestBed.inject(BoardFiltersService);
 
-    await service.resetFilters();
+    service.resetFilters();
 
     expect(navigate).toHaveBeenCalledWith(
       [],
@@ -69,10 +77,10 @@ describe('BoardFiltersService', () => {
     );
   });
 
-  it('writes a multivalue filter to the URL', async () => {
+  it('writes a comma-separated filter to the URL', () => {
     const service = TestBed.inject(BoardFiltersService);
 
-    await service.setFilter('type', ['task', 'bug']);
+    service.updateFilters({ type: 'task,bug' });
 
     expect(navigate).toHaveBeenCalledWith(
       [],
