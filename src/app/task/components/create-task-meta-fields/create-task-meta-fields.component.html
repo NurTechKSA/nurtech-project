@@ -1,0 +1,53 @@
+<div class="create-task-meta-fields" [formGroup]="form()">
+  @if (selectedStatus(); as status) {
+    <div class="create-task-meta-fields__field">
+      <span class="create-task-meta-fields__label">Статус</span>
+      <app-task-status-select
+        [statuses]="statuses()"
+        [value]="status"
+        (valueChange)="onStatusValueChange($event)" />
+      <tui-error formControlName="statusId" />
+    </div>
+  }
+
+  <div class="create-task-meta-fields__field">
+    <span class="create-task-meta-fields__label">Приоритет</span>
+    <app-task-priority-select
+      [value]="priority()"
+      (valueChange)="onPriorityValueChange($event)" />
+    <tui-error formControlName="priority" />
+  </div>
+
+  @if (currentUser(); as me) {
+    <div class="create-task-meta-fields__field">
+      <span class="create-task-meta-fields__label">Исполнитель</span>
+      <app-task-member-select
+        [currentUser]="me"
+        [members]="members()"
+        [value]="selectedAssignee()"
+        (valueChange)="onAssigneeValueChange($event)" />
+      <tui-error formControlName="assigneeId" />
+    </div>
+
+    <div class="create-task-meta-fields__field">
+      <span class="create-task-meta-fields__label">Ревьюер</span>
+      <app-task-member-select
+        [currentUser]="me"
+        [members]="members()"
+        [value]="selectedReviewer()"
+        (valueChange)="onReviewerValueChange($event)" />
+      <tui-error formControlName="reviewerId" />
+    </div>
+  }
+
+  @if (hasSubsystems()) {
+    <div class="create-task-meta-fields__field">
+      <span class="create-task-meta-fields__label">Направление</span>
+      <app-task-subsystem-select
+        [subsystems]="subsystems()"
+        [value]="selectedSubsystem()"
+        (valueChange)="onSubsystemValueChange($event)" />
+      <tui-error formControlName="subsystemId" />
+    </div>
+  }
+</div>

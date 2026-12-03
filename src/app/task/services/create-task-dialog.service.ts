@@ -1,4 +1,4 @@
-import { inject, Injectable, Injector } from '@angular/core';
+import { EnvironmentInjector, inject, Injectable } from '@angular/core';
 import { TuiDialogService } from '@taiga-ui/core';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { BehaviorSubject, Observable, of, switchMap, take } from 'rxjs';
@@ -13,9 +13,12 @@ import { TaskDetail } from '../interfaces/task-detail.interface';
 export class CreateTaskDialogService {
   private readonly dialogService = inject(TuiDialogService);
   private readonly confirmationService = inject(ConfirmationService);
-  private readonly injector = inject(Injector);
+  // Нужен EnvironmentInjector роута :projectKey: NodeInjector через PolymorpheusOutlet не дотягивается до route.providers
+  private readonly environmentInjector = inject(EnvironmentInjector);
 
-  open(): Observable<TaskDetail> {
+  open(
+    options: Pick<CreateTaskDialogData, 'type' | 'statusId'> = {}
+  ): Observable<TaskDetail> {
     const canClose$$ = new BehaviorSubject(true);
     const closable$ = canClose$$.pipe(
       take(1),
@@ -25,11 +28,18 @@ export class CreateTaskDialogService {
     );
 
     return this.dialogService.open<TaskDetail>(
-      new PolymorpheusComponent(CreateTaskDialogComponent, this.injector),
+      new PolymorpheusComponent(
+        CreateTaskDialogComponent,
+        this.environmentInjector
+      ),
       {
         label: 'Новая задача',
         size: 'l',
-        data: { canClose$$, closable$ } satisfies CreateTaskDialogData,
+        data: {
+          ...options,
+          canClose$$,
+          closable$,
+        } satisfies CreateTaskDialogData,
         // eslint-disable-next-line @smarttools/rxjs/finnish
         closable: closable$,
         // eslint-disable-next-line @smarttools/rxjs/finnish
