@@ -1,0 +1,76 @@
+<button
+  tuiButton
+  tuiButtonSelect
+  tuiChevron
+  tuiDropdownAlign="start"
+  tuiDropdownLimitWidth="min"
+  class="board-member-filter__trigger"
+  size="s"
+  type="button"
+  [appearance]="isActive() ? 'outline' : 'outline-grayscale'"
+  [ngModelOptions]="{ standalone: true }"
+  [(ngModel)]="value">
+  <span class="board-member-filter__label">{{ buttonLabel() }}</span>
+
+  <div class="board-member-filter__dropdown" *tuiDropdown>
+    <div class="board-member-filter__search">
+      <tui-textfield iconStart="@tui.search" tuiTextfieldSize="s">
+        <input
+          tuiInput
+          aria-label="Поиск участника"
+          placeholder="Поиск участника"
+          [ngModel]="searchQuery()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="onSearchInputChange($event)" />
+      </tui-textfield>
+    </div>
+
+    <tui-data-list
+      class="board-member-filter__list"
+      emptyContent="Ничего не найдено"
+      size="s">
+      <div tuiMultiSelectGroup class="board-member-filter__options">
+        @if (isMeOptionVisible()) {
+          <button
+            tuiOption
+            class="board-member-filter__option"
+            type="button"
+            [value]="specialOption.ME">
+            @if (currentUser(); as user) {
+              <app-user-avatar size="s" [name]="user.name" />
+            }
+            <span class="board-member-filter__option-name">
+              {{ meOptionLabel() }}
+            </span>
+          </button>
+        }
+
+        @if (isNoneOptionVisible()) {
+          <button
+            tuiOption
+            class="board-member-filter__option"
+            type="button"
+            [value]="specialOption.NONE">
+            <span
+              class="board-member-filter__option-name board-member-filter__option-name--muted">
+              {{ noneLabel }}
+            </span>
+          </button>
+        }
+
+        @for (member of filteredMembers(); track member.userId) {
+          <button
+            tuiOption
+            class="board-member-filter__option"
+            type="button"
+            [value]="member.userId">
+            <app-user-avatar size="s" [name]="member.name" />
+            <span class="board-member-filter__option-name">
+              {{ member.name }}
+            </span>
+          </button>
+        }
+      </div>
+    </tui-data-list>
+  </div>
+</button>
