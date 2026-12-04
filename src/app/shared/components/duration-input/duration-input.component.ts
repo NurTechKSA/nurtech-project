@@ -1,45 +1,45 @@
 import {
-  booleanAttribute,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
-  effect,
+  DestroyRef,
   forwardRef,
   inject,
+  Injector,
   input,
+  OnInit,
+  signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ControlValueAccessor,
-  FormControl,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
-  ReactiveFormsModule,
+  NgControl,
   ValidationErrors,
   Validator,
 } from '@angular/forms';
 import { TuiInput } from '@taiga-ui/core';
+import { tap } from 'rxjs';
 
-import { DurationPipe } from '@shared/pipes/duration.pipe';
 import { parseDuration } from '@shared/utils/duration-parser.util';
-import { getDurationValidator } from '@shared/validators/duration.util';
-import { getRequiredValidator } from '@shared/validators/required.util';
+import { formatDuration } from '@shared/utils/format-duration.util';
 
 /**
- * Поле формы: принимает текст длительности, передаёт в FormControl минуты.
- * Проверяет исходный текст; ошибки выводятся через `tui-error` того же контрола.
+ * Поле формы: преобразует введённую длительность в минуты.
+ * Обязательность и границы задаются валидаторами внешнего FormControl.
  *
  * @example
- * <app-duration-input label="Время" formControlName="minutes"
- *   required [minMinutes]="1" [maxMinutes]="1440" />
+ * <app-duration-input label="Время" formControlName="minutes" />
  * <tui-error formControlName="minutes" />
  */
 @Component({
   selector: 'app-duration-input',
-  imports: [ReactiveFormsModule, TuiInput],
+  imports: [TuiInput],
   templateUrl: './duration-input.component.html',
   styleUrl: './duration-input.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
-    DurationPipe,
     {
       provide: NG_VALUE_ACCESSOR,
       useExisting: forwardRef(() => DurationInputComponent),
@@ -52,43 +52,38 @@ import { getRequiredValidator } from '@shared/validators/required.util';
     },
   ],
 })
-export class DurationInputComponent implements ControlValueAccessor, Validator {
-  private readonly durationPipe = inject(DurationPipe);
+export class DurationInputComponent
+  implements ControlValueAccessor, Validator, OnInit
+{
+  private readonly injector = inject(Injector);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
   private onChange?: (minutes: number | null) => void;
   private onTouched?: () => void;
-  private onValidatorChange?: () => void;
-
   readonly label = input.required<string>();
-  readonly required = input(false, { transform: booleanAttribute });
-  readonly minMinutes = input<number>();
-  readonly maxMinutes = input<number>();
+  protected readonly text = signal('');
+  protected readonly disabled = signal(false);
 
-  protected readonly textControl = new FormControl('', { nonNullable: true });
-
-  constructor() {
-    effect(() => {
-      const validators = [
-        getDurationValidator({
-          min: this.minMinutes(),
-          max: this.maxMinutes(),
+  ngOnInit(): void {
+    this.injector
+      .get(NgControl, null, { self: true })
+      ?.control?.events.pipe(
+        tap(() => {
+          this.changeDetector.markForCheck();
         }),
-      ];
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe();
+  }
 
-      if (this.required()) {
-        validators.push(getRequiredValidator());
-      }
+  protected get invalid(): boolean {
+    const control = this.injector.get(NgControl, null, { self: true })?.control;
 
-      this.textControl.setValidators(validators);
-      this.textControl.updateValueAndValidity({ emitEvent: false });
-      this.onValidatorChange?.();
-    });
+    return control?.invalid === true && control.touched;
   }
 
   writeValue(minutes: number | null): void {
-    this.textControl.setValue(
-      minutes === null ? '' : this.durationPipe.transform(minutes),
-      { emitEvent: false }
-    );
+    this.text.set(minutes === null ? '' : formatDuration(minutes));
   }
 
   registerOnChange(fn: (minutes: number | null) => void): void {
@@ -99,32 +94,23 @@ export class DurationInputComponent implements ControlValueAccessor, Validator {
     this.onTouched = fn;
   }
 
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
-  }
-
   setDisabledState(disabled: boolean): void {
-    if (disabled) {
-      this.textControl.disable({ emitEvent: false });
-
-      return;
-    }
-
-    this.textControl.enable({ emitEvent: false });
+    this.disabled.set(disabled);
   }
 
   validate(): ValidationErrors | null {
-    return this.textControl.errors;
+    return this.text().trim() && parseDuration(this.text()) === null
+      ? { other: 'Некорректный формат. Используйте формат: 2h 30m, 2h или 45m' }
+      : null;
   }
 
-  protected onInput(event: Event): void {
+  protected onDurationInput(event: Event): void {
     const text = (event.target as HTMLInputElement).value;
-
+    this.text.set(text);
     this.onChange?.(parseDuration(text));
   }
 
-  protected onBlur(): void {
-    this.textControl.markAsTouched();
+  protected onDurationBlur(): void {
     this.onTouched?.();
   }
 }

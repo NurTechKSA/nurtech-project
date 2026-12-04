@@ -1,12 +1,12 @@
-<label tuiLabel>
-  {{ label() }}{{ required() ? ' *' : '' }}
-  <tui-textfield [invalid]="textControl.invalid && textControl.touched">
-    <input
-      tuiInput
-      placeholder="2h 30m"
-      [attr.aria-required]="required()"
-      [formControl]="textControl"
-      (blur)="onBlur()"
-      (input)="onInput($event)" />
-  </tui-textfield>
-</label>
+<tui-textfield [invalid]="invalid">
+  <label tuiLabel [attr.for]="durationInput.id">{{ label() }}</label>
+  <input
+    tuiInput
+    placeholder="2h 30m"
+    #durationInput
+    [value]="text()"
+    [disabled]="disabled()"
+    [attr.aria-invalid]="invalid"
+    (blur)="onDurationBlur()"
+    (input)="onDurationInput($event)" />
+</tui-textfield>
