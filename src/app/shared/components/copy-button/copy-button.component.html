@@ -1,8 +1,9 @@
 <button
   tuiIconButton
   type="button"
+  size="s"
+  appearance="flat-grayscale"
   iconStart="@tui.copy"
-  [tuiButtonCopy]="text()"
-  [tuiHint]="label()">
-  {{ label() }}
-</button>
+  [attr.aria-label]="label()"
+  [tuiHint]="label()"
+  (click)="onCopyClick()"></button>
