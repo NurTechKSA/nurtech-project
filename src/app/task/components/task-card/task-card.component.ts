@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -10,13 +11,16 @@ import { TuiCardLarge } from '@taiga-ui/layout';
 
 import { RestrictByPermissionDirective } from '@core/permissions/directives/restrict-by-permission.directive';
 import { ProjectPermission } from '@core/permissions/enums/project-permission.enum';
+import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.component';
 import { MarkdownViewerComponent } from '@shared/components/markdown-viewer/markdown-viewer.component';
 import { RelativeDatePipe } from '@shared/pipes/relative-date.pipe';
+import { NotificationService } from '@shared/services/notification.service';
 
 import { TaskStore } from '../../+store/task.store';
 import { LinkType } from '../../enums/link-type.enum';
 import { TaskType } from '../../enums/task-type.enum';
 import { TaskDetail } from '../../interfaces/task-detail.interface';
+import { getTaskUrl } from '../../utils/task-url.util';
 import { TaskKeyComponent } from '../task-key/task-key.component';
 import { SubtaskListComponent } from '../task-subtask-list/subtask-list.component';
 import { TaskTagsComponent } from '../task-tags/task-tags.component';
@@ -32,6 +36,7 @@ const LINK_LABELS: Record<LinkType, string> = {
 @Component({
   selector: 'app-task-card',
   imports: [
+    CopyButtonComponent,
     MarkdownViewerComponent,
     RelativeDatePipe,
     RestrictByPermissionDirective,
@@ -51,6 +56,7 @@ const LINK_LABELS: Record<LinkType, string> = {
   providers: [TaskStore],
 })
 export class TaskCardComponent {
+  private readonly notificationService = inject(NotificationService);
   private readonly taskStore = inject(TaskStore);
 
   readonly taskKey = input<TaskDetail['key']>();
@@ -62,6 +68,12 @@ export class TaskCardComponent {
   readonly permission = ProjectPermission;
   readonly linkLabels = LINK_LABELS;
 
+  protected readonly taskUrl = computed(() => {
+    const task = this.task();
+
+    return task ? new URL(getTaskUrl(task.key), location.origin).href : '';
+  });
+
   constructor() {
     effect(() => {
       const key = this.taskKey();
@@ -70,5 +82,9 @@ export class TaskCardComponent {
         this.taskStore.loadTask(key);
       }
     });
+  }
+
+  protected onLinkCopied(): void {
+    this.notificationService.showSuccess('Ссылка скопирована');
   }
 }
